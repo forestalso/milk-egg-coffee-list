@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>奶蛋的书房 · 交互首屏</title>
+<style>
+/* ============================================================
+   可调参数（改这里即可，JS 里有对应常量需同步）
+   ============================================================ */
+:root {
+  --jump-height: clamp(30px, 7vmin, 66px);   /* 跳跃高度 */
+  --jump-duration: 900ms;                     /* 跳跃总时长（含两次回弹） */
+  --blink-duration: 180ms;                    /* 闭眼保持时长 */
+  --steam-duration: 3.2s;                     /* 热气上浮单周期时长（越小越快） */
+
+  /* 闭眼图对齐参数：两图主体中心一致，仅闭眼图偏小，需放大 */
+  --egg-scale-x: 1.396;
+  --egg-scale-y: 1.476;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: grid;
+  place-items: center;
+  background: #06060a;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* 页面淡出过渡（跳到手账页时） */
+body.leaving { animation: pageFadeOut 620ms ease-in-out forwards; }
+@keyframes pageFadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* 舞台：9:16 固定比例，随视口自适应，所有图层绝对定位其中 */
+.stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 9 / 16));
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---- 图层 1：背景（咖啡杯已包含在背景图里，无需单独图层） ---- */
+.bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+/* ---- 图层 2：奶蛋（跳跃动画作用于此容器，图片切换不影响定位） ---- */
+.egg {
+  position: absolute;
+  left: 47%;            /* 主体左缘≈48%（容器内主体左边距约4%） */
+  top: 47%;             /* 主体上缘≈54.5%，底部≈76%，蛋完整坐在椅子上 */
+  width: 36%;           /* 容器宽度：主体实际占舞台 ≈33% */
+  aspect-ratio: 1488 / 2640;
+  z-index: 2;
+  cursor: pointer;
+  transform-origin: 50% 100%;
+}
+
+.egg-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* 睁眼 / 闭眼叠加，用 opacity 切换，避免 src 切换闪烁 */
+.egg-open { opacity: 1; }
+.egg-closed {
+  opacity: 0;
+  /* 两图主体中心已重合，只需缩放对齐尺寸；微移校正亚像素偏差 */
+  transform: translate(-0.41%, -0.57%) scale(var(--egg-scale-x), var(--egg-scale-y));
+}
+.egg.is-blink .egg-open   { opacity: 0; }
+.egg.is-blink .egg-closed { opacity: 1; }
+
+/* 跳跃：起跳 → 落地压扁 → 两次递减回弹 → 归位 */
+@keyframes jump {
+  0%   { transform: translateY(0) scaleY(1); }
+  12%  { transform: translateY(calc(-1 * var(--jump-height))) scaleY(1.035); }
+  24%  { transform: translateY(0) scaleY(0.93); }
+  36%  { transform: translateY(calc(-0.22 * var(--jump-height))) scaleY(1.015); }
+  48%  { transform: translateY(0) scaleY(0.965); }
+  60%  { transform: translateY(calc(-0.07 * var(--jump-height))) scaleY(1.005); }
+  72%  { transform: translateY(0) scaleY(0.985); }
+  86%  { transform: translateY(0) scaleY(1.008); }
+  100% { transform: translateY(0) scaleY(1); }
+}
+.egg.is-jumping { animation: jump var(--jump-duration) cubic-bezier(.25,.8,.35,1) both; }
+
+/* ---- 图层 3：热气（定位在桌面咖啡杯口上方） ---- */
+.steam {
+  position: absolute;
+  left: 11%;
+  top: 57%;
+  width: 12%;
+  aspect-ratio: 238 / 505;
+  z-index: 4;
+  pointer-events: none;
+}
+.steam-puff {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: steamRise var(--steam-duration) ease-in-out infinite;
+}
+/* 上浮 + 左右摇摆 + 透明度起伏 + 轻微放大 */
+@keyframes steamRise {
+  0%   { transform: translate(0, 18%) scale(.82); opacity: 0; }
+  22%  { transform: translate(calc(var(--sway) * -0.35), -2%) scale(.92); opacity: .55; }
+  55%  { transform: translate(var(--sway), -34%) scale(1.04); opacity: .42; }
+  80%  { transform: translate(calc(var(--sway) * -0.5), -55%) scale(1.1); opacity: .22; }
+  100% { transform: translate(calc(var(--sway) * 0.2), -72%) scale(1.16); opacity: 0; }
+}
+/* 负延迟让三团热气一开始就错开阶段 */
+.steam-puff:nth-child(1) { --sway: 12px;  animation-delay: 0s; }
+.steam-puff:nth-child(2) { --sway: -14px; animation-delay: -1.1s; }
+.steam-puff:nth-child(3) { --sway: 9px;   animation-delay: -2.2s; }
+
+/* ---- 图层 4：声音开关 ---- */
+.sound-toggle {
+  position: absolute;
+  top: 3.5%;
+  right: 4%;
+  z-index: 5;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 50%;
+  background: rgba(18,16,22,.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  cursor: pointer;
+  transition: background .2s, transform .15s;
+}
+.sound-toggle:hover  { background: rgba(40,36,46,.62); }
+.sound-toggle:active { transform: scale(.92); }
+.sound-toggle svg { width: 22px; height: 22px; }
+.sound-toggle .wave { transition: opacity .2s; }
+.sound-toggle .mute-line { opacity: 0; transition: opacity .2s; }
+.sound-toggle.is-muted .wave { opacity: 0; }
+.sound-toggle.is-muted .mute-line { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .steam-puff { animation: none; opacity: .25; }
+  .egg.is-jumping { animation-duration: 1ms; }
+}
+</style>
+</head>
+<body>
+
+<!--
+  ============================================================
+  素材替换说明（保持文件名不变，直接覆盖 assets/ 下的文件即可）
+    assets/bg.png          ← 无奶蛋背景图.png（复古书房，咖啡杯已在图中）
+    assets/egg.png         ← 睁眼奶蛋透明底.png（已抠掉浅灰白背景）
+    assets/egg_closed.png  ← 闭眼奶蛋透明底.png（同上，已按睁眼图对齐）
+    assets/steam.png       ← 热气素材2.png（自带透明通道）
+
+  图层顺序：背景 → 奶蛋 → 热气 → 声音开关。奶蛋完整坐在椅子上，
+  桌沿位于蛋下方、不遮挡蛋身（与示意图一致）。
+
+  若换成自己的蛋素材：两张蛋图请保证主体居中且构图一致；
+  若相对位置不同，调 :root 里的 --egg-scale-x / --egg-scale-y 即可。
+  ============================================================
+-->
+<div class="stage">
+  <img class="bg" src="assets/bg.png" alt="雪夜复古书房" draggable="false" />
+
+  <div class="egg" id="egg" role="button" tabindex="0" aria-label="点击奶蛋跳跃">
+    <img class="egg-layer egg-open"   src="assets/egg.png"        alt="睁眼奶蛋" draggable="false" />
+    <img class="egg-layer egg-closed" src="assets/egg_closed.png" alt="闭眼奶蛋" draggable="false" />
+  </div>
+
+  <div class="steam" aria-hidden="true">
+    <img class="steam-puff" src="assets/steam.png" alt="" draggable="false" />
+    <img class="steam-puff" src="assets/steam.png" alt="" draggable="false" />
+    <img class="steam-puff" src="assets/steam.png" alt="" draggable="false" />
+  </div>
+
+  <button class="sound-toggle" id="soundToggle" type="button" aria-label="关闭声音" title="声音开关">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+      <path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7" />
+      <path class="wave" d="M18.5 5.5a9 9 0 0 1 0 13" />
+      <path class="mute-line" d="M4 4 20 20" />
+    </svg>
+  </button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ========== 可调参数（与 CSS :root 对应，需同步修改） ========== */
+  const BLINK_MIN     = 3000;  // 眨眼最小间隔 ms
+  const BLINK_MAX     = 5000;  // 眨眼最大间隔 ms
+  const BLINK_MS      = 180;   // 闭眼保持时长 ms（= CSS --blink-duration）
+  const JUMP_MS       = 900;   // 跳跃总时长 ms（= CSS --jump-duration）
+  const LAND_AT       = 0.24;  // 落地音效在动画 24% 处触发（落地瞬间）
+  const FADE_MS       = 620;   // 淡出时长（= CSS pageFadeOut）
+  const NEXT_PAGE     = 'journal.html'; // 跳转目标：咖啡手账页
+
+  const egg = document.getElementById('egg');
+  const soundToggle = document.getElementById('soundToggle');
+
+  /* ---------- 眨眼：随机间隔递归调度 ---------- */
+  function scheduleBlink() {
+    const delay = BLINK_MIN + Math.random() * (BLINK_MAX - BLINK_MIN);
+    setTimeout(function () {
+      egg.classList.add('is-blink');
+      setTimeout(function () {
+        egg.classList.remove('is-blink');
+        scheduleBlink();
+      }, BLINK_MS);
+    }, delay);
+  }
+  scheduleBlink();
+
+  /* ---------- 音效：Web Audio API 合成，首次点击才初始化 ---------- */
+  let audioCtx = null;
+  let soundEnabled = true;
+
+  function getCtx() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();           // 仅用户点击后创建，页面加载不发声
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  // 单个振荡器 + 指数频率滑动 + 快速衰减包络
+  function tone(from, to, peak, duration) {
+    if (!soundEnabled) return;
+    const ctx = getCtx();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(from, t);
+    osc.frequency.exponentialRampToValueAtTime(to, t + duration);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(peak, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + duration + 0.02);
+  }
+
+  function playJump() { tone(380, 820, 0.16, 0.16); }  // 上扬短促
+  function playLand() { tone(190, 70, 0.22, 0.22); }   // 低频轻响
+
+  /* ---------- 跳跃：状态锁防连点 ---------- */
+  let isJumping = false;
+  function jump() {
+    if (isJumping) return;
+    isJumping = true;
+    egg.classList.add('is-jumping');
+    playJump();
+    setTimeout(playLand, JUMP_MS * LAND_AT);
+    setTimeout(function () {
+      egg.classList.remove('is-jumping');
+      isJumping = false;            // 动画结束后解锁
+      // 跳跃动画结束 → 淡出 → 跳转到咖啡手账页
+      document.body.classList.add('leaving');
+      setTimeout(function () { window.location.href = NEXT_PAGE; }, FADE_MS);
+    }, JUMP_MS);
+  }
+
+  egg.addEventListener('click', jump);
+  egg.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jump(); }
+  });
+
+  /* ---------- 声音开关 ---------- */
+  soundToggle.addEventListener('click', function () {
+    soundEnabled = !soundEnabled;
+    soundToggle.classList.toggle('is-muted', !soundEnabled);
+    soundToggle.setAttribute('aria-label', soundEnabled ? '关闭声音' : '开启声音');
+  });
+})();
+</script>
+</body>
+</html>

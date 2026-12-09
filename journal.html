@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>奶蛋的咖啡手账</title>
+<style>
+/* 苏新诗柳楷：清晰工整的手写笔记体 */
+@font-face {
+  font-family: "LiuKaiHand";
+  src: url("assets/SuXinLiuKai.ttf") format("truetype");
+  font-display: swap;
+}
+/* 思源黑体：UI 弹窗/按钮，保持清晰易读 */
+@font-face {
+  font-family: "SourceHanSansSC";
+  src: url("assets/SourceHanSansSC-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SourceHanSansSC";
+  src: url("assets/SourceHanSansSC-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* ============================================================
+   可调参数
+   ============================================================ */
+:root {
+  --paper-ink: #4a2f1c;          /* 纸张上的深褐色文字 */
+  --paper-ink-soft: #6b4a30;     /* 次级文字 */
+  --fade-ms: 620ms;              /* 页面淡入淡出时长（与首页一致） */
+  /* 本子内容区（占舞台百分比，按原图纸张位置测量） */
+  --book-left: 15.5%;
+  --book-top: 35.5%;
+  --book-width: 69%;
+  --book-height: 41%;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: grid;
+  place-items: center;
+  background: #0b0705;
+  overflow: hidden;
+  font-family: "SourceHanSansSC", "Noto Sans SC", "PingFang SC", sans-serif;
+  opacity: 0;
+  animation: pageFadeIn var(--fade-ms) ease-in-out forwards;
+}
+@keyframes pageFadeIn { from { opacity: 0; } to { opacity: 1; } }
+body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
+@keyframes pageFadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+/* 舞台：与首页同 9:16 固定比例 */
+.stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 9 / 16));
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 背景：整张俯拍复古图，不改动本子以外元素 */
+.bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+/* 本子内容容器：覆盖在摊开的两页纸张上 */
+.book {
+  position: absolute;
+  left: var(--book-left);
+  top: var(--book-top);
+  width: var(--book-width);
+  height: var(--book-height);
+  z-index: 2;
+  display: flex;
+  font-family: "LiuKaiHand", "Kaiti SC", serif;  /* 清晰手写笔记体 */
+  /* 轻微透视 + 弧度：文字跟随纸张自然弯曲，不生硬 */
+  transform: perspective(1100px) rotateX(2.2deg);
+  transform-origin: 50% 30%;
+}
+
+.page {
+  position: relative;
+  flex: 1 1 50%;
+  padding: 5% 6%;
+  overflow: hidden;
+  color: var(--paper-ink);
+  text-shadow: 0 1px 1px rgba(255, 240, 210, .35), 0 -1px 1px rgba(70, 40, 15, .12);
+}
+/* 左页目录：整体右移，避开装订线，文字不歪斜 */
+.page-left {
+  padding-left: 14%;
+  padding-right: 4%;
+  transform: translateX(3%);
+}
+
+/* 手写标题 */
+.page-title {
+  margin: 0 0 6% 0;
+  font-size: clamp(10px, 1.5vmin, 14px);  /* 整体缩小 */
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--paper-ink);
+  border-bottom: 1px dashed rgba(90, 55, 25, .35);
+  padding-bottom: 4%;
+  position: relative;
+}
+/* 右页 Contents 靠本子右缘 */
+.page-right .page-title { text-align: right; }
+
+/* 城市/店铺列表：无滚动条，固定行数由 JS 分页填充 */
+.entry-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;   /* 去掉滑动条，内容靠翻页切换 */
+}
+/* 每行按纸张弧度细微渐变倾斜（上往下：-0.8° → +0.8°，中间平） */
+.entry-item {
+  position: relative;
+  padding: 2.6% 1.5%;
+  margin-bottom: 1%;
+  font-size: clamp(11px, 1.7vmin, 15px);
+  line-height: 1.35;
+  cursor: pointer;
+  border-radius: 3px;
+  transform: rotate(var(--arc, 0deg));
+  transition: background .25s, transform .25s;
+}
+.entry-item:nth-child(1) { --arc: -0.8deg; }
+.entry-item:nth-child(2) { --arc: -0.5deg; }
+.entry-item:nth-child(3) { --arc: -0.25deg; }
+.entry-item:nth-child(4) { --arc: 0deg; }
+.entry-item:nth-child(5) { --arc: 0.25deg; }
+.entry-item:nth-child(6) { --arc: 0.5deg; }
+.entry-item:nth-child(n+7) { --arc: 0.8deg; }
+.entry-item:hover {
+  background: rgba(120, 80, 40, .10);
+  transform: rotate(0deg) translateX(2%);
+}
+.entry-item::before {
+  content: "·";
+  position: absolute;
+  left: -1.5%;
+  color: var(--paper-ink-soft);
+}
+
+/* 店铺详情：旅行笔记风格 */
+.shop-card {
+  margin-bottom: 7%;
+  padding-left: 4%;
+  border-left: 2px solid rgba(90, 55, 25, .28);
+}
+.shop-name {
+  font-size: clamp(13px, 2.3vmin, 21px);
+  font-weight: 600;
+  color: var(--paper-ink);
+  margin-bottom: 2%;
+  cursor: pointer;
+}
+.shop-name:hover { text-decoration: underline wavy rgba(90,55,25,.4); }
+.shop-note {
+  font-size: clamp(11px, 1.9vmin, 17px);
+  line-height: 1.7;
+  color: var(--paper-ink-soft);
+  white-space: pre-wrap;
+}
+.shop-note:empty::after { content: "（暂无评价）"; opacity: .55; }
+
+/* 右页详情正文 */
+.detail-city {
+  font-size: clamp(14px, 2.6vmin, 24px);
+  font-weight: 600;
+  margin: 0 0 5% 0;
+  color: var(--paper-ink);
+}
+.detail-shop {
+  font-size: clamp(12px, 2.2vmin, 20px);
+  font-weight: 600;
+  margin: 4% 0 2% 0;
+}
+.detail-note {
+  font-size: clamp(11px, 2vmin, 18px);
+  line-height: 1.8;
+  color: var(--paper-ink-soft);
+  white-space: pre-wrap;
+  min-height: 30%;
+}
+
+/* 按钮通用样式：返回目录 / 上一页 / 下一页 尺寸完全一致 */
+.back-btn, .page-nav {
+  position: absolute;
+  z-index: 3;
+  bottom: 24%;    /* 本子纸面下缘 */
+  padding: 0.6% 1.4%;
+  font-family: "SourceHanSansSC", sans-serif;
+  font-size: clamp(8px, 1.15vmin, 11px);
+  color: var(--paper-ink);
+  background: rgba(230, 205, 165, .16);
+  border: 1px solid rgba(90, 55, 25, .22);
+  border-radius: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .2s, opacity .2s;
+}
+.back-btn:hover, .page-nav:hover { background: rgba(230, 205, 165, .36); }
+
+/* 返回目录：上一页右侧，控制位置避免跨过本子中缝（50%） */
+.back-btn { left: 34%; }
+/* 翻页按钮 */
+.page-nav.prev { left: 22%; }
+.page-nav.next { right: 22%; }
+.page-nav:disabled { opacity: .25; cursor: default; }
+/* 页码指示 */
+.page-indicator {
+  position: absolute;
+  z-index: 3;
+  bottom: 24.4%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "SourceHanSansSC", sans-serif;
+  font-size: clamp(8px, 1.2vmin, 11px);
+  color: var(--paper-ink-soft);
+}
+/* 翻页动画：整本翻页时的柔和过渡 */
+.book.turning { animation: bookTurn 560ms ease-in-out; }
+@keyframes bookTurn {
+  0%   { transform: perspective(1100px) rotateX(2.2deg) rotateY(0deg); opacity: 1; }
+  48%  { transform: perspective(1100px) rotateX(2.2deg) rotateY(-6deg); opacity: .25; }
+  52%  { transform: perspective(1100px) rotateX(2.2deg) rotateY(6deg);  opacity: .25; }
+  100% { transform: perspective(1100px) rotateX(2.2deg) rotateY(0deg); opacity: 1; }
+}
+
+/* 咖啡杯热区：左上角咖啡，点击返回首页 */
+.coffee-hotspot {
+  position: absolute;
+  left: 3%;
+  top: 2%;
+  width: 26%;
+  height: 17%;
+  z-index: 4;
+  cursor: pointer;
+  border-radius: 50%;
+  /* 透明热区，不改变原图任何视觉元素 */
+}
+
+/* 管理员入口（低调，右上角） */
+.admin-entry {
+  position: absolute;
+  top: 3%; right: 3.5%;
+  z-index: 5;
+  width: clamp(30px, 5vmin, 42px);
+  height: clamp(30px, 5vmin, 42px);
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(220, 185, 130, .3);
+  border-radius: 50%;
+  background: rgba(20, 12, 8, .38);
+  color: #d9b98a;
+  font-size: clamp(13px, 2.2vmin, 18px);
+  cursor: pointer;
+  opacity: .55;
+  transition: opacity .2s, background .2s;
+}
+.admin-entry:hover { opacity: 1; background: rgba(40, 24, 14, .6); }
+.admin-entry.is-admin { opacity: 1; color: #f0d9a8; }
+
+/* 弹窗：管理员新增/编辑、登录、设置 */
+.modal-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: none;
+  place-items: center;
+  background: rgba(10, 6, 4, .55);
+  backdrop-filter: blur(3px);
+}
+.modal-mask.show { display: grid; }
+.modal {
+  font-family: "SourceHanSansSC", sans-serif;  /* UI 用黑体，不用手写体 */
+  width: min(88%, 420px);
+  background: #e8d7b6;
+  color: var(--paper-ink);
+  border: 1px solid #8a6640;
+  border-radius: 4px;
+  padding: 6% 7%;
+  box-shadow: 0 10px 40px rgba(0,0,0,.5);
+  font-family: inherit;
+}
+.modal h3 { margin: 0 0 5% 0; font-size: clamp(15px,2.6vmin,22px); }
+.modal label { display: block; margin: 4% 0 1.5%; font-size: clamp(11px,1.9vmin,16px); }
+.modal input, .modal textarea, .modal select {
+  width: 100%;
+  padding: 2.5% 3%;
+  font-family: inherit;
+  font-size: clamp(11px,1.9vmin,16px);
+  color: var(--paper-ink);
+  background: rgba(255,250,235,.6);
+  border: 1px solid rgba(90,55,25,.35);
+  border-radius: 2px;
+  resize: vertical;
+}
+.modal button:disabled { opacity: .55; cursor: wait; }
+.modal-actions { display: flex; gap: 3%; margin-top: 6%; justify-content: flex-end; }
+.modal-actions button {
+  padding: 2% 5%;
+  font-family: inherit;
+  font-size: clamp(11px,1.9vmin,16px);
+  color: var(--paper-ink);
+  background: rgba(120,80,40,.15);
+  border: 1px solid rgba(90,55,25,.4);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.modal-actions .primary { background: rgba(90,55,25,.75); color: #f3e3c2; }
+.modal-actions button:hover { filter: brightness(1.08); }
+.modal-actions .danger { color: #8a2b1f; }
+
+/* ---- 密码输错：奶蛙大笑视频弹窗 ---- */
+.laugh-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  place-items: center;
+  background: rgba(12, 8, 6, .78);   /* 深色半透明遮罩 */
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.laugh-mask.show { display: grid; }
+/* 视频本身：透明通道，不设背景，居中 */
+.laugh-video {
+  width: min(78%, 460px);
+  height: auto;
+  max-height: 80%;
+  object-fit: contain;
+  background: transparent;
+  /* 弹性缩放入场 */
+  animation: laughPop 520ms cubic-bezier(.18, 1.5, .45, 1) both;
+}
+@keyframes laughPop {
+  0%   { transform: scale(.2) rotate(-6deg); opacity: 0; }
+  60%  { transform: scale(1.08) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+/* 加载/错误提示 */
+.hint {
+  position: absolute;
+  left: 50%; top: 26%;
+  transform: translateX(-50%);
+  z-index: 6;
+  font-size: clamp(11px,1.9vmin,16px);
+  color: var(--paper-ink-soft);
+  background: rgba(230,205,165,.35);
+  padding: 1.5% 3%;
+  border-radius: 2px;
+  display: none;
+}
+.hint.show { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  body, body.leaving { animation-duration: 1ms; }
+  .book { transform: none; }
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <img class="bg" src="assets/journal-bg.jpg" alt="复古书桌上的咖啡与手账本" draggable="false" />
+
+  <!-- 咖啡杯热区：点击返回首页 -->
+  <div class="coffee-hotspot" id="coffeeHotspot" title="返回首页" aria-label="返回首页"></div>
+
+  <div class="book" id="book">
+    <!-- 左页：目录第1栏 / 店铺列表 -->
+    <section class="page page-left">
+      <h2 class="page-title" id="leftTitle">Contents</h2>
+      <ul class="entry-list" id="leftList"></ul>
+    </section>
+    <!-- 右页：目录第2栏 / 店铺评价 -->
+    <section class="page page-right">
+      <div id="dirPanelRight">
+        <h2 class="page-title">Contents</h2>
+        <ul class="entry-list" id="rightDirList"></ul>
+      </div>
+      <div id="shopPanelRight" style="display:none">
+        <h2 class="page-title">Contents</h2>
+        <ul class="entry-list" id="rightShopList"></ul>
+      </div>
+      <div id="detailPanel" style="display:none">
+        <h2 class="detail-city" id="rightTitle"></h2>
+        <div class="detail-note" id="rightNote"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 翻页控件 -->
+  <button class="page-nav prev" id="prevPage" title="上一页">← 上一页</button>
+  <button class="page-nav next" id="nextPage" title="下一页">下一页 →</button>
+  <div class="page-indicator" id="pageIndicator"></div>
+
+  <button class="back-btn" id="backBtn" style="display:none">← 返回目录</button>
+
+  <button class="admin-entry" id="adminEntry" title="管理员入口" aria-label="管理员入口">✎</button>
+  <div class="hint" id="hint"></div>
+
+  <!-- 通用弹窗 -->
+  <div class="modal-mask" id="modalMask">
+    <div class="modal" id="modal"></div>
+  </div>
+
+  <!-- 密码输错时的奶蛙大笑弹窗（视频元素由 JS 动态创建，路径见 CONFIG.LAUGH_VIDEO） -->
+  <div class="laugh-mask" id="laughMask" aria-hidden="true"></div>
+</div>
+
+<script>
+/* ============================================================
+   配置区
+   ============================================================ */
+const CONFIG = {
+  // Cloudflare Worker 中转接口地址（密钥都在 Worker 里，前端不碰 Notion Token）
+  WORKER_URL: 'https://soft-sun-5591.isssmaotang.workers.dev/',
+  // 前端登录密码：仅用于显示管理员 UI；真正的写权限由 Worker 的 ADMIN_PASSWORD 校验
+  ADMIN_PASSWORD: 'milkfrog2026',
+  // 密码输错时播放的奶蛙大笑视频（透明通道 WebM，路径相对于本 HTML）
+  LAUGH_VIDEO: 'naiwa_laugh.webm'
+};
+
+const STORAGE_KEY = 'coffee-journal-data-v1';
+const ADMIN_KEY = 'coffee-journal-admin';
+
+/* 默认示例数据（Notion 未配置时使用） */
+const DEFAULT_DATA = {
+  cities: [
+    { id: 'c-kyoto', name: '京都', shops: [
+      { id: 's-1', name: 'Weekenders Coffee', note: '藏在町屋里的迷你咖啡店，手冲带着淡淡的花香。坐在台阶上晒太阳，很舒服。' },
+      { id: 's-2', name: '% Arabica 京都', note: '标志性拿铁拉花很稳，窗外是鸭川。适合午后发呆。' }
+    ]},
+    { id: 'c-tokyo', name: '东京', shops: [
+      { id: 's-3', name: 'Koffee Mameya', note: '豆子选择多到眼花，店员会耐心问你喜欢的风味。买了两包埃塞俄比亚。' }
+    ]},
+    { id: 'c-shanghai', name: '上海', shops: [
+      { id: 's-4', name: '黑石公寓咖啡', note: '老建筑里的角落，适合下雨天。拿铁偏苦，正合我意。' }
+    ]}
+  ]
+};
+
+/* ============================================================
+   数据层：Worker 中转接口 + 本地缓存兜底
+   ============================================================ */
+const Store = {
+  data: null,
+  isAdmin: sessionStorage.getItem(ADMIN_KEY) === '1',
+
+  load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      this.data = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+    } catch (e) {
+      this.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+  },
+  save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+  },
+
+  // 从 Worker 拉取全部店铺（访客只读，无需密码）
+  async syncFromWorker() {
+    const res = await fetch(CONFIG.WORKER_URL, { cache: 'no-store' });
+    if (!res.ok) throw new Error('Worker 返回 ' + res.status);
+    const json = await res.json();
+    if (!Array.isArray(json.cities)) throw new Error('数据格式错误');
+    this.data = { cities: json.cities.map(c => ({
+      id: c.id || ('c-' + c.name),
+      name: c.name,
+      shops: (c.shops || []).map(s => ({
+        id: s.id, name: s.name, note: s.note || ''
+      }))
+    })) };
+    this.save();
+    return true;
+  },
+
+  // 管理员写入：POST 到 Worker，由 Worker 校验密码并写 Notion
+  async addShopToWorker(city, name, note, password) {
+    const res = await fetch(CONFIG.WORKER_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Password': password
+      },
+      body: JSON.stringify({ city, name, note })
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(json.error || ('Worker 返回 ' + res.status));
+    return json;
+  }
+};
+
+/* ============================================================
+   UI 渲染与交互
+   ============================================================ */
+const UI = {
+  currentCityId: null,
+  selectedShopId: null,
+  page: 0,                 // 当前页码（目录视图）
+  shopPage: 0,             // 当前页码（店铺视图）
+  PER_PAGE: 20,            // 每页条数：左栏 10 + 右栏 10（可调）
+  isDetail: false,         // 是否处于店铺列表视图
+  shopDetail: false,       // 是否处于单店评价详情（此时不翻页）
+  turning: false,          // 翻页动画进行中
+
+  el(id) { return document.getElementById(id); },
+
+  init() {
+    Store.load();
+    this.renderDirectory();
+    this.bind();
+    if (Store.isAdmin) this.el('adminEntry').classList.add('is-admin');
+    // 从 Worker 拉取最新数据（失败则用本地缓存，不打断页面）
+    Store.syncFromWorker()
+      .then(ok => { if (ok) { this.renderDirectory(); this.hint('已同步最新数据'); } })
+      .catch(err => this.hint('同步失败，使用本地缓存：' + err.message));
+  },
+
+  hint(msg) {
+    const h = this.el('hint');
+    h.textContent = msg;
+    h.classList.add('show');
+    setTimeout(() => h.classList.remove('show'), 2600);
+  },
+
+  /* ---------- 目录视图：城市填满左栏→右栏→翻页 ---------- */
+  renderDirectory() {
+    this.currentCityId = null;
+    this.isDetail = false;
+    this.shopDetail = false;
+    this.el('leftTitle').textContent = 'Contents';
+    this.el('dirPanelRight').style.display = '';
+    this.el('shopPanelRight').style.display = 'none';
+    this.el('detailPanel').style.display = 'none';
+    this.el('backBtn').style.display = 'none';
+    this.el('nextPage').style.display = '';
+    this.el('prevPage').style.display = '';
+
+    const cities = Store.data.cities.slice().sort((a,b) => a.name.localeCompare(b.name, 'zh'));
+    const totalPages = Math.max(1, Math.ceil(cities.length / this.PER_PAGE));
+    if (this.page >= totalPages) this.page = totalPages - 1;
+
+    const slice = cities.slice(this.page * this.PER_PAGE, (this.page + 1) * this.PER_PAGE);
+    const left = slice.slice(0, 10);   // 左栏固定 10 条
+    const right = slice.slice(10, 20); // 右栏固定 10 条
+
+    this.fillCityList(this.el('leftList'), left);
+    this.fillCityList(this.el('rightDirList'), right);
+
+    // 管理员新增城市入口（放在右栏末尾）
+    if (Store.isAdmin) {
+      const add = document.createElement('li');
+      add.className = 'entry-item';
+      add.textContent = '＋ 新增城市';
+      add.addEventListener('click', () => this.showCityForm(null));
+      this.el('rightDirList').appendChild(add);
+    }
+
+    this.el('pageIndicator').textContent = `${this.page + 1} / ${totalPages}`;
+    this.el('prevPage').disabled = this.page <= 0;
+    this.el('nextPage').disabled = this.page >= totalPages - 1;
+  },
+
+  fillCityList(list, cities) {
+    list.innerHTML = '';
+    cities.forEach(c => {
+      const li = document.createElement('li');
+      li.className = 'entry-item';
+      const label = c.name + ` （${c.shops.length}）`;
+      li.textContent = label;
+      li.addEventListener('click', () => this.openCity(c.id));
+      list.appendChild(li);
+    });
+  },
+
+  /* ---------- 翻页（带动画，目录/店铺通用） ---------- */
+  turnPage(delta) {
+    if (this.turning) return;
+    const isShop = this.isDetail && !this.shopDetail;
+    const cur = isShop ? this.shopPage : this.page;
+    const items = isShop
+      ? (Store.data.cities.find(c => c.id === this.currentCityId)?.shops || [])
+      : Store.data.cities;
+    const totalPages = Math.max(1, Math.ceil(items.length / this.PER_PAGE));
+    const next = cur + delta;
+    if (next < 0 || next >= totalPages) return;
+    this.turning = true;
+    const book = this.el('book');
+    book.classList.remove('turning');
+    void book.offsetWidth;   // 强制重排以重启动画
+    book.classList.add('turning');
+    setTimeout(() => {
+      if (isShop) { this.shopPage = next; this.renderShopList(this.currentCityId); }
+      else { this.page = next; this.renderDirectory(); }
+    }, 280);
+    setTimeout(() => {
+      book.classList.remove('turning');
+      this.turning = false;
+    }, 560);
+  },
+
+  openCity(cityId) {
+    const city = Store.data.cities.find(c => c.id === cityId);
+    if (!city) return;
+    this.currentCityId = cityId;
+    this.isDetail = true;
+    this.shopDetail = false;
+    this.shopPage = 0;
+    this.selectedShopId = null;
+    this.el('leftTitle').textContent = 'Contents';
+    this.el('backBtn').style.display = 'block';
+    this.el('dirPanelRight').style.display = 'none';
+    this.el('shopPanelRight').style.display = '';
+    this.el('detailPanel').style.display = 'none';
+    this.el('nextPage').style.display = '';
+    this.el('prevPage').style.display = '';
+    this.renderShopList(cityId);
+  },
+
+  renderShopList(cityId) {
+    const city = Store.data.cities.find(c => c.id === cityId);
+    if (!city) return;
+    this.shopDetail = false;
+    this.el('shopPanelRight').style.display = '';
+    this.el('detailPanel').style.display = 'none';
+    this.el('nextPage').style.display = '';
+    this.el('prevPage').style.display = '';
+
+    const shops = city.shops;
+    const totalPages = Math.max(1, Math.ceil(shops.length / this.PER_PAGE));
+    if (this.shopPage >= totalPages) this.shopPage = totalPages - 1;
+    const slice = shops.slice(this.shopPage * this.PER_PAGE, (this.shopPage + 1) * this.PER_PAGE);
+    const left = slice.slice(0, 10);
+    const right = slice.slice(10, 20);
+
+    this.fillShopList(this.el('leftList'), left);
+    this.fillShopList(this.el('rightShopList'), right);
+
+    if (Store.isAdmin) {
+      const add = document.createElement('li');
+      add.className = 'entry-item';
+      add.textContent = '＋ 新增咖啡店';
+      add.addEventListener('click', () => this.showShopForm(null));
+      this.el('rightShopList').appendChild(add);
+    }
+
+    this.el('pageIndicator').textContent = `${this.shopPage + 1} / ${totalPages}`;
+    this.el('prevPage').disabled = this.shopPage <= 0;
+    this.el('nextPage').disabled = this.shopPage >= totalPages - 1;
+  },
+
+  fillShopList(list, shops) {
+    list.innerHTML = '';
+    shops.forEach(s => {
+      const li = document.createElement('li');
+      li.className = 'entry-item';
+      li.textContent = s.name;
+      li.addEventListener('click', () => {
+        this.selectedShopId = s.id;
+        this.renderShopDetail();
+      });
+      list.appendChild(li);
+    });
+  },
+
+  renderShopDetail() {
+    const city = Store.data.cities.find(c => c.id === this.currentCityId);
+    const shop = city?.shops.find(s => s.id === this.selectedShopId);
+    this.shopDetail = true;
+    this.el('shopPanelRight').style.display = 'none';
+    this.el('detailPanel').style.display = '';
+    this.el('nextPage').style.display = 'none';
+    this.el('prevPage').style.display = 'none';
+    this.el('pageIndicator').textContent = '';
+    this.el('rightTitle').textContent = city ? city.name : '';
+    if (!shop) {
+      this.el('rightNote').textContent = '这家店还没有记录。';
+      return;
+    }
+    this.el('rightNote').innerHTML = '';
+    const name = document.createElement('div');
+    name.className = 'detail-shop';
+    name.textContent = shop.name;
+    const note = document.createElement('div');
+    note.className = 'detail-note';
+    note.textContent = shop.note;
+    this.el('rightNote').append(name, note);
+    // 返回店铺列表
+    const backList = document.createElement('button');
+    backList.className = 'back-btn';
+    backList.style.cssText = 'position:static;margin-top:4%;display:inline-block;margin-right:3%';
+    backList.textContent = '← 返回店铺列表';
+    backList.addEventListener('click', () => this.renderShopList(this.currentCityId));
+    this.el('rightNote').append(backList);
+    if (Store.isAdmin) {
+      const edit = document.createElement('button');
+      edit.className = 'back-btn';
+      edit.style.cssText = 'position:static;margin-top:4%;display:inline-block';
+      edit.textContent = '编辑这条记录';
+      edit.addEventListener('click', () => this.showShopForm(shop));
+      this.el('rightNote').append(edit);
+    }
+  },
+
+  bind() {
+    // 点击左上角咖啡 → 淡出返回首页
+    this.el('coffeeHotspot').addEventListener('click', () => {
+      document.body.classList.add('leaving');
+      setTimeout(() => { window.location.href = 'index.html'; }, 620);
+    });
+    this.el('backBtn').addEventListener('click', () => this.renderDirectory());
+    this.el('prevPage').addEventListener('click', () => this.turnPage(-1));
+    this.el('nextPage').addEventListener('click', () => this.turnPage(1));
+    this.el('adminEntry').addEventListener('click', () => {
+      if (Store.isAdmin) this.showAdminMenu();
+      else this.showLogin();
+    });
+  },
+
+  /* ---------- 弹窗 ---------- */
+  openModal(html) {
+    this.el('modal').innerHTML = html;
+    this.el('modalMask').classList.add('show');
+  },
+  closeModal() { this.el('modalMask').classList.remove('show'); },
+
+  /* ---------- 密码输错：奶蛙大笑视频弹窗 ---------- */
+  laughPlaying: false,
+  showLaugh() {
+    if (this.laughPlaying) return;   // 播放中拦截重复触发
+    this.laughPlaying = true;
+    const mask = this.el('laughMask');
+    mask.innerHTML = '';
+
+    // 创建视频元素（路径写在 CONFIG.LAUGH_VIDEO，相对本 HTML）
+    const video = document.createElement('video');
+    video.src = CONFIG.LAUGH_VIDEO;
+    video.className = 'laugh-video';
+    video.autoplay = true;
+    video.muted = false;          // 使用视频自带的 Opus 原音频（点击触发，属用户手势，可播放声音）
+    video.playsInline = true;     // iOS 不强制全屏
+    video.loop = false;           // 不循环
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+
+    const close = () => {
+      if (!mask.classList.contains('show')) return;
+      mask.classList.remove('show');
+      video.pause();
+      video.removeAttribute('src');
+      video.load();               // 清除视频实例，避免多次叠加
+      video.remove();
+      mask.innerHTML = '';
+      this.laughPlaying = false;
+    };
+
+    video.addEventListener('ended', close);          // 播放完毕自动关闭
+    video.addEventListener('error', close);          // 加载失败也关闭，避免卡死
+    mask.addEventListener('click', close, { once: true }); // 点遮罩提前关闭
+    mask.appendChild(video);
+    mask.classList.add('show');
+    // 点击登录属于用户手势，带声音播放通常被允许；若被拦截则静音兜底
+    video.play().catch(() => {
+      video.muted = true;
+      video.play().catch(() => {});
+    });
+  },
+
+  showLogin() {
+    this.openModal(`
+      <h3>管理员登录</h3>
+      <label>密码</label>
+      <input type="password" id="mPwd" autocomplete="current-password" />
+      <div id="mErr" style="color:#8a2b1f;font-size:clamp(10px,1.6vmin,13px);margin-top:3%;min-height:1.2em"></div>
+      <div class="modal-actions">
+        <button id="mCancel">取消</button>
+        <button class="primary" id="mOk">登录</button>
+      </div>`);
+    this.el('mCancel').onclick = () => this.closeModal();
+    const doLogin = () => {
+      const val = this.el('mPwd').value;
+      if (val === CONFIG.ADMIN_PASSWORD) {
+        Store.isAdmin = true;
+        sessionStorage.setItem(ADMIN_KEY, '1');
+        sessionStorage.setItem('coffee-journal-pwd', val);
+        this.el('adminEntry').classList.add('is-admin');
+        this.closeModal();
+        this.showAdminMenu();   // 登录后进入管理菜单，稳定不报错
+      } else {
+        // 密码错误：弹出奶蛙大笑视频（播放中会自动拦截重复触发）
+        this.closeModal();
+        this.showLaugh();
+        this.el('mErr').textContent = '';
+        this.el('mPwd').value = '';
+      }
+    };
+    this.el('mOk').onclick = doLogin;
+    this.el('mPwd').onkeydown = (e) => { if (e.key === 'Enter') doLogin(); };
+  },
+
+  showAdminMenu() {
+    this.openModal(`
+      <h3>管理菜单</h3>
+      <div class="modal-actions" style="flex-direction:column;align-items:stretch">
+        <button id="mAddShop">新增咖啡店</button>
+        <button id="mSync">刷新数据</button>
+        <button id="mLogout" class="danger">退出管理员</button>
+        <button id="mCancel">关闭</button>
+      </div>`);
+    this.el('mCancel').onclick = () => this.closeModal();
+    this.el('mLogout').onclick = () => {
+      Store.isAdmin = false;
+      sessionStorage.removeItem(ADMIN_KEY);
+      sessionStorage.removeItem('coffee-journal-pwd');
+      this.el('adminEntry').classList.remove('is-admin');
+      this.closeModal();
+      this.renderDirectory();
+    };
+    this.el('mAddShop').onclick = () => this.showShopForm(null);
+    this.el('mSync').onclick = async () => {
+      try {
+        await Store.syncFromWorker();
+        this.closeModal();
+        this.renderDirectory();
+        this.hint('数据已刷新');
+      } catch (e) { alert('刷新失败：' + e.message); }
+    };
+  },
+
+  showCityForm(city) {
+    this.openModal(`
+      <h3>${city ? '编辑' : '新增'}城市</h3>
+      <label>城市名称</label>
+      <input id="mName" value="${city ? this.esc(city.name) : ''}" />
+      <div class="modal-actions">
+        ${city ? '<button class="danger" id="mDel">删除</button>' : ''}
+        <button id="mCancel">取消</button>
+        <button class="primary" id="mOk">保存</button>
+      </div>`);
+    this.el('mCancel').onclick = () => this.closeModal();
+    this.el('mOk').onclick = () => {
+      const name = this.el('mName').value.trim();
+      if (!name) return;
+      if (city) { city.name = name; }
+      else { Store.data.cities.push({ id: 'c-' + Date.now(), name, shops: [] }); }
+      Store.save();
+      this.closeModal();
+      this.renderDirectory();
+      this.hint('已保存');
+    };
+    if (city) this.el('mDel').onclick = () => {
+      if (!confirm('删除该城市及其所有店铺？')) return;
+      Store.data.cities = Store.data.cities.filter(c => c.id !== city.id);
+      Store.save(); this.closeModal(); this.renderDirectory();
+    };
+  },
+
+  showShopForm(shop) {
+    const city = Store.data.cities.find(c => c.id === this.currentCityId);
+    const cities = Store.data.cities.slice().sort((a,b) => a.name.localeCompare(b.name, 'zh'));
+    // 城市下拉：现有城市 + 「＋ 输入新城市」
+    const options = cities.map(c =>
+      `<option value="${this.esc(c.name)}"${(shop && city && c.id === city.id) ? ' selected' : ''}>${this.esc(c.name)}</option>`
+    ).join('');
+    this.openModal(`
+      <h3>${shop ? '编辑' : '新增'}咖啡店</h3>
+      ${shop ? '' : `
+      <label>城市</label>
+      <select id="mCity">
+        ${options}
+        <option value="__new__">＋ 输入新城市…</option>
+      </select>
+      <input id="mCityNew" placeholder="新城市名称" style="display:none;margin-top:2%" />
+      `}
+      <label>咖啡店名称</label>
+      <input id="mName" value="${shop ? this.esc(shop.name) : ''}" />
+      <label>个人评价</label>
+      <textarea id="mNote" rows="4">${shop ? this.esc(shop.note) : ''}</textarea>
+      <div class="modal-actions">
+        ${shop ? '<button class="danger" id="mDel">删除</button>' : ''}
+        <button id="mCancel">取消</button>
+        <button class="primary" id="mOk">${shop ? '保存' : '写入 Notion'}</button>
+      </div>`);
+
+    // 城市下拉「输入新城市」切换
+    if (!shop) {
+      const sel = this.el('mCity');
+      sel.onchange = () => {
+        this.el('mCityNew').style.display = sel.value === '__new__' ? '' : 'none';
+      };
+    }
+    this.el('mCancel').onclick = () => this.closeModal();
+    this.el('mOk').onclick = async () => {
+      const name = this.el('mName').value.trim();
+      const note = this.el('mNote').value.trim();
+      if (!name) { alert('请填写咖啡店名称'); return; }
+
+      if (shop) {
+        // 编辑：Worker 暂无编辑接口，仅更新本地缓存
+        shop.name = name; shop.note = note;
+        Store.save(); this.closeModal(); this.renderShopDetail();
+        this.hint('已保存到本地（Worker 暂不支持编辑）');
+        return;
+      }
+
+      // 新增：确定城市
+      let cityName;
+      const sel = this.el('mCity');
+      if (sel.value === '__new__') {
+        cityName = this.el('mCityNew').value.trim();
+        if (!cityName) { alert('请填写新城市名称'); return; }
+      } else {
+        cityName = sel.value;
+      }
+      const pwd = sessionStorage.getItem('coffee-journal-pwd') || '';
+      if (!pwd) { alert('请先重新登录管理员'); return; }
+
+      const btn = this.el('mOk');
+      btn.disabled = true; btn.textContent = '写入中…';
+      try {
+        await Store.addShopToWorker(cityName, name, note, pwd);
+        this.closeModal();
+        // 提交成功：自动从 Worker 重新拉取最新数据并刷新列表
+        await Store.syncFromWorker();
+        // 跳到刚写入的城市
+        const target = Store.data.cities.find(c => c.name === cityName);
+        if (target) { this.openCity(target.id); this.selectedShopId = null; this.renderShopList(target.id); }
+        else this.renderDirectory();
+        this.hint('已写入 Notion，列表已刷新');
+      } catch (e) {
+        btn.disabled = false; btn.textContent = '写入 Notion';
+        alert('写入失败：' + e.message);
+      }
+    };
+    if (shop) this.el('mDel').onclick = () => {
+      if (!confirm('删除这条记录？')) return;
+      city.shops = city.shops.filter(s => s.id !== shop.id);
+      this.selectedShopId = city.shops[0]?.id || null;
+      Store.save(); this.closeModal();
+      if (this.selectedShopId) this.renderShopDetail();
+      else this.renderShopList(city.id);
+    };
+  },
+
+  esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+};
+
+UI.init();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# Cloudflare Worker 配置
+# 部署命令：npx wrangler deploy
+
+name = "coffee-journal-api"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# 注意：敏感值（NOTION_TOKEN / ADMIN_PASSWORD）不要用 [vars] 明文写在这里，
+# 请用 `npx wrangler secret put <名字>` 设置，或在 Dashboard 里添加 Secret。
+
+# 非敏感的可选配置（字段名按你的 Notion 数据库调整）
+[vars]
+# 与你 Notion 数据库的表头一致
+FIELD_CITY = "城市"       # 单选
+FIELD_SHOP = "店名"       # title
+FIELD_NOTE = "个人评价"   # 文本（可留空）
+NOTION_VERSION = "2026-12-01"
+# ALLOWED_ORIGIN = "https://你的前端域名.com"  # 留空则允许所有来源
