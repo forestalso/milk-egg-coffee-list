@@ -149,9 +149,10 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
 
 /* 右页详情正文 */
 .detail-city {
-  font-size: 4.3cqw;
+  font-size: 3.2cqw;
   font-weight: 600;
-  margin: 0 0 5% 0;
+  text-align: right;
+  margin: 0 0 8% 0;
   color: var(--paper-ink);
 }
 .detail-shop {
@@ -695,7 +696,7 @@ const UI = {
     note.className = 'detail-note';
     note.textContent = shop.note;
     this.el('rightNote').append(name, note);
-    const nameEl = this.el('rightNote').querySelector('.shop-name');
+    const nameEl = this.el('rightNote').querySelector('.detail-shop');
     if (nameEl) {
       let size = parseFloat(getComputedStyle(nameEl).fontSize);
       const min = size * 0.45;
