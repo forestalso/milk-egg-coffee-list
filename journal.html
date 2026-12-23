@@ -646,7 +646,6 @@ const UI = {
     const left = slice.slice(0, 8);
     const right = slice.slice(8, 16);
 
-    const city = Store.data.cities.find(c => c.id === this.currentCityId);
     this.el('shopCityTitle').textContent = city ? city.name : '';
     this.fillShopList(this.el('leftList'), left);
     this.fillShopList(this.el('rightShopList'), right);
