@@ -5,12 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>奶蛋的咖啡手账</title>
 <style>
-/* 苏新诗柳楷：清晰工整的手写笔记体 */
-@font-face {
-  font-family: "LiuKaiHand";
-  src: url("assets/SuXinLiuKai.woff2") format("woff2");
-  font-display: swap;
-}
 
 /* ============================================================
    可调参数
@@ -71,13 +65,14 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
   height: var(--book-height);
   z-index: 2;
   display: flex;
-  font-family: "LiuKaiHand", "Kaiti SC", serif;  /* 清晰手写笔记体 */
+  font-family: "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
   /* 轻微透视 + 弧度：文字跟随纸张自然弯曲，不生硬 */
   transform: perspective(1100px) rotateX(2.2deg);
   transform-origin: 50% 30%;
 }
 
 .page {
+  padding-bottom: 16%;
   position: relative;
   flex: 1 1 50%;
   padding: 5% 6%;
@@ -112,6 +107,18 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
   margin: 0;
   padding: 0;
   overflow: hidden;   /* 去掉滑动条，内容靠翻页切换 */
+}
+.entry-item {
+  position: relative;
+  padding: 1.8% 1.5%;
+  margin-bottom: 1%;
+  font-size: 3.5cqw;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background .25s, transform .25s;
 }
 .entry-item:hover {
   background: rgba(120, 80, 40, .10);
@@ -170,10 +177,10 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
 .back-btn, .page-nav {
   position: absolute;
   z-index: 3;
-  bottom: 20.5%;  /* 本子纸面下缘下方，不与内容重叠 */
+  bottom: 24.8%;  /* 本子内容区内底部 */
   padding: 1.2% 2.6%;
   font-family: inherit;
-  font-size: 2.9cqw;
+  font-size: 2.7cqw;
   color: var(--paper-ink);
   background: rgba(240, 220, 180, .55);
   border: 1px solid rgba(90, 55, 25, .45);
@@ -185,16 +192,16 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
 .back-btn:hover, .page-nav:hover { background: rgba(230, 205, 165, .36); }
 
 /* 返回目录：上一页右侧，控制位置避免跨过本子中缝（50%） */
-.back-btn { left: 34%; }
+.back-btn { left: 50%; transform: translateX(-50%); }
 /* 翻页按钮 */
-.page-nav.prev { left: 22%; }
-.page-nav.next { right: 22%; }
+.page-nav.prev { left: 17%; }
+.page-nav.next { right: 17%; }
 .page-nav:disabled { opacity: .25; cursor: default; }
 /* 页码指示 */
 .page-indicator {
   position: absolute;
   z-index: 3;
-  bottom: 21%;
+  bottom: 28.6%;
   left: 50%;
   transform: translateX(-50%);
   font-family: inherit;
@@ -496,6 +503,7 @@ const UI = {
 
   init() {
     Store.load();
+    window.addEventListener("resize", () => this.fitEntryText(document));
     this.renderDirectory();
     this.bind();
     if (Store.isAdmin) this.el('adminEntry').classList.add('is-admin');
