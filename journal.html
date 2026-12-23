@@ -695,7 +695,17 @@ const UI = {
     note.className = 'detail-note';
     note.textContent = shop.note;
     this.el('rightNote').append(name, note);
-    this.fitEntryText(this.el('rightNote'));
+    const nameEl = this.el('rightNote').querySelector('.shop-name');
+    if (nameEl) {
+      let size = parseFloat(getComputedStyle(nameEl).fontSize);
+      const min = size * 0.45;
+      while (size > min) {
+        const lh = parseFloat(getComputedStyle(nameEl).lineHeight);
+        if (nameEl.scrollHeight <= lh * 2.1) break;
+        size *= 0.92;
+        nameEl.style.fontSize = size + 'px';
+      }
+    }
     // 返回店铺列表
     const backList = document.createElement('button');
     backList.className = 'back-btn';
