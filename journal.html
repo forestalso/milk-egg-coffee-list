@@ -406,8 +406,7 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
 const CONFIG = {
   // Cloudflare Worker 中转接口地址（密钥都在 Worker 里，前端不碰 Notion Token）
   WORKER_URL: 'https://soft-sun-5591.isssmaotang.workers.dev/',
-  // 前端登录密码：仅用于显示管理员 UI；真正的写权限由 Worker 的 ADMIN_PASSWORD 校验
-  ADMIN_PASSWORD: 'milkfrog2026',
+  // 管理员密码只存 Worker，前端登录时发给 Worker 校验
   // 密码输错时播放的奶蛙大笑视频（透明通道 WebM，路径相对于本 HTML）
   LAUGH_VIDEO: 'naiwa_laugh.webm',
   LAUGH_WEBP: 'naiwa_laugh.webp',   // iOS Safari 用：动画 WebP 保留透明通道
@@ -804,9 +803,18 @@ const UI = {
         <button class="primary" id="mOk">登录</button>
       </div>`);
     this.el('mCancel').onclick = () => this.closeModal();
-    const doLogin = () => {
+    const doLogin = async () => {
       const val = this.el('mPwd').value;
-      if (val === CONFIG.ADMIN_PASSWORD) {
+      let ok = false;
+      try {
+        const res = await fetch(CONFIG.WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Password': val },
+          body: JSON.stringify({})
+        });
+        ok = res.status !== 401 && res.status !== 403;
+      } catch (e) { ok = false; }
+      if (ok) {
         Store.isAdmin = true;
         sessionStorage.setItem(ADMIN_KEY, '1');
         sessionStorage.setItem('coffee-journal-pwd', val);
