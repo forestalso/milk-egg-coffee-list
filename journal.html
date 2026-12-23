@@ -367,7 +367,7 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
         <ul class="entry-list" id="rightDirList"></ul>
       </div>
       <div id="shopPanelRight" style="display:none">
-        <h2 class="page-title">Contents</h2>
+        <h2 class="detail-city" id="shopCityTitle"></h2>
         <ul class="entry-list" id="rightShopList"></ul>
       </div>
       <div id="detailPanel" style="display:none">
@@ -643,6 +643,8 @@ const UI = {
     const left = slice.slice(0, 8);
     const right = slice.slice(8, 16);
 
+    const city = Store.data.cities.find(c => c.id === this.currentCityId);
+    this.el('shopCityTitle').textContent = city ? city.name : '';
     this.fillShopList(this.el('leftList'), left);
     this.fillShopList(this.el('rightShopList'), right);
 
