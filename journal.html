@@ -14,9 +14,9 @@
   --paper-ink-soft: #6b4a30;     /* 次级文字 */
   --fade-ms: 350ms;              /* 页面淡入淡出时长（与首页一致） */
   /* 本子内容区（占舞台百分比，按原图纸张位置测量） */
-  --book-left: 15.5%;
+  --book-left: 12%;
   --book-top: 35.5%;
-  --book-width: 69%;
+  --book-width: 76%;
   --book-height: 41%;
 }
 
@@ -65,7 +65,7 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
   height: var(--book-height);
   z-index: 2;
   display: flex;
-  font-family: "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  font-family: "Kaiti SC","STKaiti","KaiTi","楷体",serif;
   /* 轻微透视 + 弧度：文字跟随纸张自然弯曲，不生硬 */
   transform: perspective(1100px) rotateX(2.2deg);
   transform-origin: 50% 30%;
@@ -75,16 +75,16 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
   padding-bottom: 16%;
   position: relative;
   flex: 1 1 50%;
-  padding: 5% 6%;
+  padding: 5% 4%;
   overflow: hidden;
   color: var(--paper-ink);
   text-shadow: 0 1px 0 rgba(255, 244, 214, .45);
 }
 /* 左页目录：整体右移，避开装订线，文字不歪斜 */
 .page-left {
-  padding-left: 14%;
+  padding-left: 8%;
   padding-right: 4%;
-  transform: translateX(3%);
+  transform: translateX(1%);
 }
 
 /* 手写标题 */
@@ -172,9 +172,9 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
   position: absolute;
   z-index: 3;
   bottom: 25.2%;  /* 本子内容区内底部 */
-  padding: 0.7% 1.8%;
+  padding: 0.5% 1.4%;
   font-family: inherit;
-  font-size: 2.2cqw;
+  font-size: 1.9cqw;
   color: var(--paper-ink);
   background: rgba(240, 220, 180, .55);
   border: 1px solid rgba(90, 55, 25, .45);
@@ -186,10 +186,10 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
 .back-btn:hover, .page-nav:hover { background: rgba(230, 205, 165, .36); }
 
 /* 返回目录：上一页右侧，控制位置避免跨过本子中缝（50%） */
-.back-btn { left: 35%; }
+.back-btn { left: 33.5%; }
 /* 翻页按钮 */
-.page-nav.prev { left: 19%; }
-.page-nav.next { right: 19%; }
+.page-nav.prev { left: 21.5%; }
+.page-nav.next { right: 21.5%; }
 .page-nav:disabled { opacity: .25; cursor: default; }
 /* 页码指示 */
 .page-indicator {
