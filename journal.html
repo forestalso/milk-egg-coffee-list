@@ -8,20 +8,7 @@
 /* 苏新诗柳楷：清晰工整的手写笔记体 */
 @font-face {
   font-family: "LiuKaiHand";
-  src: url("assets/SuXinLiuKai.ttf") format("truetype");
-  font-display: swap;
-}
-/* 思源黑体：UI 弹窗/按钮，保持清晰易读 */
-@font-face {
-  font-family: "SourceHanSansSC";
-  src: url("assets/SourceHanSansSC-Regular.otf") format("opentype");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "SourceHanSansSC";
-  src: url("assets/SourceHanSansSC-Bold.otf") format("opentype");
-  font-weight: 700;
+  src: url("assets/SuXinLiuKai.woff2") format("woff2");
   font-display: swap;
 }
 
@@ -31,7 +18,7 @@
 :root {
   --paper-ink: #4a2f1c;          /* 纸张上的深褐色文字 */
   --paper-ink-soft: #6b4a30;     /* 次级文字 */
-  --fade-ms: 620ms;              /* 页面淡入淡出时长（与首页一致） */
+  --fade-ms: 350ms;              /* 页面淡入淡出时长（与首页一致） */
   /* 本子内容区（占舞台百分比，按原图纸张位置测量） */
   --book-left: 15.5%;
   --book-top: 35.5%;
@@ -46,7 +33,7 @@ body {
   place-items: center;
   background: #0b0705;
   overflow: hidden;
-  font-family: "SourceHanSansSC", "Noto Sans SC", "PingFang SC", sans-serif;
+  font-family: "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
   opacity: 0;
   animation: pageFadeIn var(--fade-ms) ease-in-out forwards;
 }
@@ -56,6 +43,7 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
 
 /* 舞台：与首页同 9:16 固定比例 */
 .stage {
+  container-type: inline-size;
   position: relative;
   width: min(100vw, calc(100vh * 9 / 16));
   aspect-ratio: 9 / 16;
@@ -95,7 +83,7 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
   padding: 5% 6%;
   overflow: hidden;
   color: var(--paper-ink);
-  text-shadow: 0 1px 1px rgba(255, 240, 210, .35), 0 -1px 1px rgba(70, 40, 15, .12);
+  text-shadow: 0 1px 0 rgba(255, 244, 214, .45);
 }
 /* 左页目录：整体右移，避开装订线，文字不歪斜 */
 .page-left {
@@ -107,7 +95,7 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
 /* 手写标题 */
 .page-title {
   margin: 0 0 6% 0;
-  font-size: clamp(10px, 1.5vmin, 14px);  /* 整体缩小 */
+  font-size: 3.4cqw;
   font-weight: 700;
   letter-spacing: .08em;
   color: var(--paper-ink);
@@ -116,7 +104,7 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
   position: relative;
 }
 /* 右页 Contents 靠本子右缘 */
-.page-right .page-title { text-align: right; }
+.page-right .page-title { text-align: left; }
 
 /* 城市/店铺列表：无滚动条，固定行数由 JS 分页填充 */
 .entry-list {
@@ -125,28 +113,9 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
   padding: 0;
   overflow: hidden;   /* 去掉滑动条，内容靠翻页切换 */
 }
-/* 每行按纸张弧度细微渐变倾斜（上往下：-0.8° → +0.8°，中间平） */
-.entry-item {
-  position: relative;
-  padding: 2.6% 1.5%;
-  margin-bottom: 1%;
-  font-size: clamp(11px, 1.7vmin, 15px);
-  line-height: 1.35;
-  cursor: pointer;
-  border-radius: 3px;
-  transform: rotate(var(--arc, 0deg));
-  transition: background .25s, transform .25s;
-}
-.entry-item:nth-child(1) { --arc: -0.8deg; }
-.entry-item:nth-child(2) { --arc: -0.5deg; }
-.entry-item:nth-child(3) { --arc: -0.25deg; }
-.entry-item:nth-child(4) { --arc: 0deg; }
-.entry-item:nth-child(5) { --arc: 0.25deg; }
-.entry-item:nth-child(6) { --arc: 0.5deg; }
-.entry-item:nth-child(n+7) { --arc: 0.8deg; }
 .entry-item:hover {
   background: rgba(120, 80, 40, .10);
-  transform: rotate(0deg) translateX(2%);
+  transform: translateX(2%);
 }
 .entry-item::before {
   content: "·";
@@ -162,7 +131,7 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
   border-left: 2px solid rgba(90, 55, 25, .28);
 }
 .shop-name {
-  font-size: clamp(13px, 2.3vmin, 21px);
+  font-size: 4.4cqw;
   font-weight: 600;
   color: var(--paper-ink);
   margin-bottom: 2%;
@@ -170,8 +139,8 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
 }
 .shop-name:hover { text-decoration: underline wavy rgba(90,55,25,.4); }
 .shop-note {
-  font-size: clamp(11px, 1.9vmin, 17px);
-  line-height: 1.7;
+  font-size: 3.7cqw;
+  line-height: 1.75;
   color: var(--paper-ink-soft);
   white-space: pre-wrap;
 }
@@ -179,18 +148,18 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
 
 /* 右页详情正文 */
 .detail-city {
-  font-size: clamp(14px, 2.6vmin, 24px);
+  font-size: 5cqw;
   font-weight: 600;
   margin: 0 0 5% 0;
   color: var(--paper-ink);
 }
 .detail-shop {
-  font-size: clamp(12px, 2.2vmin, 20px);
+  font-size: 4.2cqw;
   font-weight: 600;
   margin: 4% 0 2% 0;
 }
 .detail-note {
-  font-size: clamp(11px, 2vmin, 18px);
+  font-size: 3.8cqw;
   line-height: 1.8;
   color: var(--paper-ink-soft);
   white-space: pre-wrap;
@@ -201,14 +170,14 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
 .back-btn, .page-nav {
   position: absolute;
   z-index: 3;
-  bottom: 24%;    /* 本子纸面下缘 */
-  padding: 0.6% 1.4%;
-  font-family: "SourceHanSansSC", sans-serif;
-  font-size: clamp(8px, 1.15vmin, 11px);
+  bottom: 20.5%;  /* 本子纸面下缘下方，不与内容重叠 */
+  padding: 1.2% 2.6%;
+  font-family: inherit;
+  font-size: 2.9cqw;
   color: var(--paper-ink);
-  background: rgba(230, 205, 165, .16);
-  border: 1px solid rgba(90, 55, 25, .22);
-  border-radius: 2px;
+  background: rgba(240, 220, 180, .55);
+  border: 1px solid rgba(90, 55, 25, .45);
+  border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
   transition: background .2s, opacity .2s;
@@ -225,11 +194,11 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
 .page-indicator {
   position: absolute;
   z-index: 3;
-  bottom: 24.4%;
+  bottom: 21%;
   left: 50%;
   transform: translateX(-50%);
-  font-family: "SourceHanSansSC", sans-serif;
-  font-size: clamp(8px, 1.2vmin, 11px);
+  font-family: inherit;
+  font-size: 2.9cqw;
   color: var(--paper-ink-soft);
 }
 /* 翻页动画：整本翻页时的柔和过渡 */
@@ -287,7 +256,7 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
 }
 .modal-mask.show { display: grid; }
 .modal {
-  font-family: "SourceHanSansSC", sans-serif;  /* UI 用黑体，不用手写体 */
+  font-family: inherit;  /* UI 用黑体，不用手写体 */
   width: min(88%, 420px);
   background: #e8d7b6;
   color: var(--paper-ink);
@@ -377,7 +346,7 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
 </head>
 <body>
 <div class="stage">
-  <img class="bg" src="assets/journal-bg.jpg" alt="复古书桌上的咖啡与手账本" draggable="false" />
+  <img class="bg" src="assets/journal-bg.webp" alt="复古书桌上的咖啡与手账本" draggable="false" />
 
   <!-- 咖啡杯热区：点击返回首页 -->
   <div class="coffee-hotspot" id="coffeeHotspot" title="返回首页" aria-label="返回首页"></div>
@@ -434,7 +403,9 @@ const CONFIG = {
   // 前端登录密码：仅用于显示管理员 UI；真正的写权限由 Worker 的 ADMIN_PASSWORD 校验
   ADMIN_PASSWORD: 'milkfrog2026',
   // 密码输错时播放的奶蛙大笑视频（透明通道 WebM，路径相对于本 HTML）
-  LAUGH_VIDEO: 'naiwa_laugh.webm'
+  LAUGH_VIDEO: 'naiwa_laugh.webm',
+  LAUGH_WEBP: 'naiwa_laugh.webp',   // iOS Safari 用：动画 WebP 保留透明通道
+  LAUGH_AUDIO: 'naiwa_laugh.m4a'
 };
 
 const STORAGE_KEY = 'coffee-journal-data-v1';
@@ -516,7 +487,7 @@ const UI = {
   selectedShopId: null,
   page: 0,                 // 当前页码（目录视图）
   shopPage: 0,             // 当前页码（店铺视图）
-  PER_PAGE: 20,            // 每页条数：左栏 10 + 右栏 10（可调）
+  PER_PAGE: 16,            // 每页条数：左栏 8 + 右栏 8，避免压到翻页按钮
   isDetail: false,         // 是否处于店铺列表视图
   shopDetail: false,       // 是否处于单店评价详情（此时不翻页）
   turning: false,          // 翻页动画进行中
@@ -530,7 +501,7 @@ const UI = {
     if (Store.isAdmin) this.el('adminEntry').classList.add('is-admin');
     // 从 Worker 拉取最新数据（失败则用本地缓存，不打断页面）
     Store.syncFromWorker()
-      .then(ok => { if (ok) { this.renderDirectory(); this.hint('已同步最新数据'); } })
+      .then(ok => { if (ok) this.renderDirectory(); })
       .catch(err => this.hint('同步失败，使用本地缓存：' + err.message));
   },
 
@@ -559,8 +530,8 @@ const UI = {
     if (this.page >= totalPages) this.page = totalPages - 1;
 
     const slice = cities.slice(this.page * this.PER_PAGE, (this.page + 1) * this.PER_PAGE);
-    const left = slice.slice(0, 10);   // 左栏固定 10 条
-    const right = slice.slice(10, 20); // 右栏固定 10 条
+    const left = slice.slice(0, 8);
+    const right = slice.slice(8, 16);
 
     this.fillCityList(this.el('leftList'), left);
     this.fillCityList(this.el('rightDirList'), right);
@@ -579,6 +550,22 @@ const UI = {
     this.el('nextPage').disabled = this.page >= totalPages - 1;
   },
 
+
+  /* 长名称动态缩字号，保证一行显示完整（不省略、不折行） */
+  fitEntryText(scope) {
+    requestAnimationFrame(() => {
+      (scope || document).querySelectorAll('.entry-item, .detail-shop').forEach(el => {
+        el.style.fontSize = '';
+        let size = parseFloat(getComputedStyle(el).fontSize);
+        const min = size * 0.55;
+        while (el.scrollWidth > el.clientWidth && size > min) {
+          size *= Math.max(0.85, el.clientWidth / el.scrollWidth);
+          el.style.fontSize = size + 'px';
+        }
+      });
+    });
+  },
+
   fillCityList(list, cities) {
     list.innerHTML = '';
     cities.forEach(c => {
@@ -589,6 +576,7 @@ const UI = {
       li.addEventListener('click', () => this.openCity(c.id));
       list.appendChild(li);
     });
+    this.fitEntryText(list);
   },
 
   /* ---------- 翻页（带动画，目录/店铺通用） ---------- */
@@ -648,8 +636,8 @@ const UI = {
     const totalPages = Math.max(1, Math.ceil(shops.length / this.PER_PAGE));
     if (this.shopPage >= totalPages) this.shopPage = totalPages - 1;
     const slice = shops.slice(this.shopPage * this.PER_PAGE, (this.shopPage + 1) * this.PER_PAGE);
-    const left = slice.slice(0, 10);
-    const right = slice.slice(10, 20);
+    const left = slice.slice(0, 8);
+    const right = slice.slice(8, 16);
 
     this.fillShopList(this.el('leftList'), left);
     this.fillShopList(this.el('rightShopList'), right);
@@ -679,6 +667,7 @@ const UI = {
       });
       list.appendChild(li);
     });
+    this.fitEntryText(list);
   },
 
   renderShopDetail() {
@@ -703,6 +692,7 @@ const UI = {
     note.className = 'detail-note';
     note.textContent = shop.note;
     this.el('rightNote').append(name, note);
+    this.fitEntryText(this.el('rightNote'));
     // 返回店铺列表
     const backList = document.createElement('button');
     backList.className = 'back-btn';
@@ -745,45 +735,48 @@ const UI = {
   /* ---------- 密码输错：奶蛙大笑视频弹窗 ---------- */
   laughPlaying: false,
   showLaugh() {
-    if (this.laughPlaying) return;   // 播放中拦截重复触发
+    if (this.laughPlaying) return;
     this.laughPlaying = true;
     const mask = this.el('laughMask');
     mask.innerHTML = '';
-
-    // 创建视频元素（路径写在 CONFIG.LAUGH_VIDEO，相对本 HTML）
-    const video = document.createElement('video');
-    video.src = CONFIG.LAUGH_VIDEO;
-    video.className = 'laugh-video';
-    video.autoplay = true;
-    video.muted = false;          // 使用视频自带的 Opus 原音频（点击触发，属用户手势，可播放声音）
-    video.playsInline = true;     // iOS 不强制全屏
-    video.loop = false;           // 不循环
-    video.setAttribute('playsinline', '');
-    video.setAttribute('webkit-playsinline', '');
-
+    let timer = null, audio = null, video = null;
     const close = () => {
       if (!mask.classList.contains('show')) return;
       mask.classList.remove('show');
-      video.pause();
-      video.removeAttribute('src');
-      video.load();               // 清除视频实例，避免多次叠加
-      video.remove();
+      clearTimeout(timer);
+      if (audio) { audio.pause(); audio = null; }
+      if (video) { video.pause(); video.removeAttribute('src'); video.load(); video = null; }
       mask.innerHTML = '';
       this.laughPlaying = false;
     };
-
-    video.addEventListener('ended', close);          // 播放完毕自动关闭
-    video.addEventListener('error', close);          // 加载失败也关闭，避免卡死
-    mask.addEventListener('click', close, { once: true }); // 点遮罩提前关闭
-    mask.appendChild(video);
-    mask.classList.add('show');
-    // 点击登录属于用户手势，带声音播放通常被允许；若被拦截则静音兜底
-    video.play().catch(() => {
-      video.muted = true;
-      video.play().catch(() => {});
-    });
+    mask.addEventListener('click', close, { once: true });
+    const canWebm = document.createElement('video').canPlayType('video/webm; codecs="vp9"');
+    if (canWebm) {
+      video = document.createElement('video');
+      video.src = CONFIG.LAUGH_VIDEO;
+      video.className = 'laugh-video';
+      video.autoplay = true;
+      video.playsInline = true;
+      video.setAttribute('playsinline', '');
+      video.addEventListener('ended', close);
+      video.addEventListener('error', close);
+      mask.appendChild(video);
+      mask.classList.add('show');
+      video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
+    } else {
+      // iOS Safari：WebM 透明通道会被抠像失败，改用动画 WebP（带透明）+ 音频
+      const img = document.createElement('img');
+      img.src = CONFIG.LAUGH_WEBP + '?t=' + Date.now();  // 每次从头播放
+      img.className = 'laugh-video';
+      img.alt = '奶蛙大笑';
+      audio = new Audio(CONFIG.LAUGH_AUDIO);
+      audio.addEventListener('ended', close);
+      mask.appendChild(img);
+      mask.classList.add('show');
+      audio.play().catch(() => {});
+      timer = setTimeout(close, 9500);
+    }
   },
-
   showLogin() {
     this.openModal(`
       <h3>管理员登录</h3>
