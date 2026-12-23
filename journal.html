@@ -90,7 +90,7 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
 /* 手写标题 */
 .page-title {
   margin: 0 0 6% 0;
-  font-size: 3.4cqw;
+  font-size: 2.9cqw;
   font-weight: 700;
   letter-spacing: .08em;
   color: var(--paper-ink);
@@ -112,7 +112,7 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
   position: relative;
   padding: 1.8% 1.5%;
   margin-bottom: 1%;
-  font-size: 3.5cqw;
+  font-size: 2.9cqw;
   line-height: 1.5;
   white-space: nowrap;
   overflow: hidden;
@@ -124,12 +124,6 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
   background: rgba(120, 80, 40, .10);
   transform: translateX(2%);
 }
-.entry-item::before {
-  content: "·";
-  position: absolute;
-  left: -1.5%;
-  color: var(--paper-ink-soft);
-}
 
 /* 店铺详情：旅行笔记风格 */
 .shop-card {
@@ -138,7 +132,7 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
   border-left: 2px solid rgba(90, 55, 25, .28);
 }
 .shop-name {
-  font-size: 4.4cqw;
+  font-size: 3.8cqw;
   font-weight: 600;
   color: var(--paper-ink);
   margin-bottom: 2%;
@@ -146,7 +140,7 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
 }
 .shop-name:hover { text-decoration: underline wavy rgba(90,55,25,.4); }
 .shop-note {
-  font-size: 3.7cqw;
+  font-size: 3.2cqw;
   line-height: 1.75;
   color: var(--paper-ink-soft);
   white-space: pre-wrap;
@@ -155,18 +149,18 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
 
 /* 右页详情正文 */
 .detail-city {
-  font-size: 5cqw;
+  font-size: 4.3cqw;
   font-weight: 600;
   margin: 0 0 5% 0;
   color: var(--paper-ink);
 }
 .detail-shop {
-  font-size: 4.2cqw;
+  font-size: 3.6cqw;
   font-weight: 600;
   margin: 4% 0 2% 0;
 }
 .detail-note {
-  font-size: 3.8cqw;
+  font-size: 3.3cqw;
   line-height: 1.8;
   color: var(--paper-ink-soft);
   white-space: pre-wrap;
@@ -177,10 +171,10 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
 .back-btn, .page-nav {
   position: absolute;
   z-index: 3;
-  bottom: 24.8%;  /* 本子内容区内底部 */
-  padding: 1.2% 2.6%;
+  bottom: 25.2%;  /* 本子内容区内底部 */
+  padding: 0.7% 1.8%;
   font-family: inherit;
-  font-size: 2.7cqw;
+  font-size: 2.2cqw;
   color: var(--paper-ink);
   background: rgba(240, 220, 180, .55);
   border: 1px solid rgba(90, 55, 25, .45);
@@ -192,13 +186,14 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
 .back-btn:hover, .page-nav:hover { background: rgba(230, 205, 165, .36); }
 
 /* 返回目录：上一页右侧，控制位置避免跨过本子中缝（50%） */
-.back-btn { left: 50%; transform: translateX(-50%); }
+.back-btn { left: 35%; }
 /* 翻页按钮 */
-.page-nav.prev { left: 17%; }
-.page-nav.next { right: 17%; }
+.page-nav.prev { left: 19%; }
+.page-nav.next { right: 19%; }
 .page-nav:disabled { opacity: .25; cursor: default; }
 /* 页码指示 */
 .page-indicator {
+  display: none;
   position: absolute;
   z-index: 3;
   bottom: 28.6%;
