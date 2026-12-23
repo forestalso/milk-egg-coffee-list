@@ -156,6 +156,8 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
   color: var(--paper-ink);
 }
 .detail-shop {
+  white-space: nowrap;
+  overflow: hidden;
   font-size: 3.6cqw;
   font-weight: 600;
   margin: 4% 0 2% 0;
@@ -702,9 +704,7 @@ const UI = {
     if (nameEl) {
       let size = parseFloat(getComputedStyle(nameEl).fontSize);
       const min = size * 0.45;
-      while (size > min) {
-        const lh = parseFloat(getComputedStyle(nameEl).lineHeight);
-        if (nameEl.scrollHeight <= lh * 2.1) break;
+      while (size > min && nameEl.scrollWidth > nameEl.clientWidth) {
         size *= 0.92;
         nameEl.style.fontSize = size + 'px';
       }
