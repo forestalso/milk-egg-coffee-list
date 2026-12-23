@@ -14,9 +14,9 @@
   --paper-ink-soft: #6b4a30;     /* 次级文字 */
   --fade-ms: 350ms;              /* 页面淡入淡出时长（与首页一致） */
   /* 本子内容区（占舞台百分比，按原图纸张位置测量） */
-  --book-left: 12%;
+  --book-left: 14.5%;
   --book-top: 35.5%;
-  --book-width: 76%;
+  --book-width: 71%;
   --book-height: 41%;
 }
 
@@ -75,14 +75,14 @@ body.leaving { animation: pageFadeOut var(--fade-ms) ease-in-out forwards; }
   padding-bottom: 16%;
   position: relative;
   flex: 1 1 50%;
-  padding: 5% 4%;
+  padding: 5% 5%;
   overflow: hidden;
   color: var(--paper-ink);
   text-shadow: 0 1px 0 rgba(255, 244, 214, .45);
 }
 /* 左页目录：整体右移，避开装订线，文字不歪斜 */
 .page-left {
-  padding-left: 8%;
+  padding-left: 11%;
   padding-right: 4%;
   transform: translateX(1%);
 }
